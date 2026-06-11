@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabelPro — учет рабочего времени</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo-box">
+        <div class="logo-icon">T</div>
+        <div>
+          <div class="logo-text">TabelPro</div>
+          <div class="logo-subtitle">QR табель</div>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-item active" onclick="showSection('dashboard')">Главная</button>
+        <button class="menu-item" onclick="showSection('employees')">Сотрудники</button>
+        <button class="menu-item" onclick="showSection('timesheet')">Табель</button>
+        <button class="menu-item" onclick="showSection('departments')">Табели от отделов</button>
+        <button class="menu-item" onclick="showSection('analytics')">Аналитика</button>
+        <button class="menu-item" onclick="showSection('scanner')">QR-сканер</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h1>Доброе утро, HR!</h1>
+          <p>Сегодня 11 июня 2026, четверг</p>
+        </div>
+        <div class="user-card">HR: Айгуль</div>
+      </header>
+
+      <section id="dashboard" class="section active-section">
+        <div class="stats-grid">
+          <div class="stat-card"><span>45</span><p>Всего сотрудников</p></div>
+          <div class="stat-card success"><span>31</span><p>Вовремя</p></div>
+          <div class="stat-card danger"><span>7</span><p>Опоздали</p></div>
+          <div class="stat-card danger"><span>5</span><p>Нет входа</p></div>
+          <div class="stat-card warning"><span>3</span><p>Без выхода</p></div>
+          <div class="stat-card warning"><span>2</span><p>Ранний уход</p></div>
+          <div class="stat-card info"><span>6</span><p>Больничный</p></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Посещаемость за сегодня</h2>
+            <button class="primary-btn" onclick="downloadAttendanceReport()">Скачать отчет</button>
+          </div>
+
+          <div class="filters">
+            <input type="text" placeholder="Поиск сотрудника..." />
+            <select><option>Филиал: Все</option><option>Алматы</option><option>Астана</option></select>
+            <select><option>Отдел: Все</option><option>Продажи</option><option>HR</option></select>
+            <select><option>Статус: Все</option><option>Опоздали</option><option>Вовремя</option></select>
+          </div>
+
+          <table id="attendanceTable">
+            <thead>
+              <tr>
+                <th>ФИО</th>
+                <th>Отдел</th>
+                <th>График</th>
+                <th>Вход</th>
+                <th>Выход</th>
+                <th>Статус</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="employees" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Сотрудники</h2>
+            <button class="primary-btn" onclick="openEmployeeModal()">Добавить сотрудника</button>
+          </div>
+
+          <div class="employee-grid" id="employeeGrid"></div>
+        </div>
+      </section>
+
+      <section id="timesheet" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Табель учета рабочего времени</h2>
+            <div>
+              <button class="secondary-btn" onclick="downloadTimesheetCSV()">Excel/CSV</button>
+              <button class="primary-btn" onclick="downloadTimesheetHTML()">PDF/Печать</button>
+            </div>
+          </div>
+
+          <div class="filters">
+            <input type="date" value="2026-06-01" />
+            <input type="date" value="2026-06-30" />
+            <select><option>Все сотрудники</option><option>Иванов Иван</option><option>Петров Петр</option></select>
+            <select><option>Все отделы</option><option>Продажи</option><option>Бухгалтерия</option></select>
+          </div>
+
+          <table id="timesheetTable">
+            <thead>
+              <tr>
+                <th>Сотрудник</th>
+                <th>Раб. дни</th>
+                <th>Часы</th>
+                <th>Опоздания</th>
+                <th>БЛ</th>
+                <th>Командировка</th>
+                <th>ОБС</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Иванов И. И.</td><td>21</td><td>168</td><td>1</td><td>0</td><td>2</td><td>0</td></tr>
+              <tr><td>Петров П. П.</td><td>20</td><td>156</td><td class="red-text"><b>5</b></td><td>3</td><td>0</td><td>0</td></tr>
+              <tr><td>Ахметова А. С.</td><td>21</td><td>168</td><td>0</td><td>6</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="departments" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Табели от отделов</h2>
+            <button class="primary-btn" onclick="alert('Напоминание начальникам отделов отправлено')">Напомнить отделам</button>
+          </div>
+
+          <div class="department-list">
+            <div class="department-row">
+              <b>Продажи</b><span>Иванов И. И.</span><span>12 сотрудников</span><span class="badge info">Направлен в HR</span><button class="small-btn" onclick="alert('Открыт табель отдела Продажи')">Проверить</button>
+            </div>
+            <div class="department-row">
+              <b>Бухгалтерия</b><span>Ахметова А. А.</span><span>6 сотрудников</span><span class="badge success">Утвержден</span><button class="small-btn" onclick="alert('Открыт табель отдела Бухгалтерия')">Открыть</button>
+            </div>
+            <div class="department-row">
+              <b>Производство</b><span>Сидоров С. С.</span><span>25 сотрудников</span><span class="badge danger">Не направлен</span><button class="small-btn" onclick="alert('Напоминание отправлено начальнику Производства')">Напомнить</button>
+            </div>
+            <div class="department-row">
+              <b>HR отдел</b><span>Петров П. П.</span><span>8 сотрудников</span><span class="badge warning">Доработка</span><button class="small-btn" onclick="alert('Открыта доработка табеля HR отдела')">Открыть</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analytics" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Аналитика отсутствий</h2>
+            <button class="primary-btn" onclick="downloadAbsenceAnalytics()">Скачать аналитику</button>
+          </div>
+
+          <div class="stats-grid compact">
+            <div class="stat-card"><span>18</span><p>Больничных</p></div>
+            <div class="stat-card"><span>42</span><p>Дней БЛ</p></div>
+            <div class="stat-card"><span>9</span><p>Командировок</p></div>
+            <div class="stat-card"><span>21</span><p>Дней К</p></div>
+            <div class="stat-card"><span>6</span><p>Без содержания</p></div>
+            <div class="stat-card"><span>14</span><p>Дней ОБС</p></div>
+            <div class="stat-card danger"><span>2</span><p>Прогулы</p></div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="donut"><span>67<br><small>случаев</small></span></div>
+            <table id="absenceTable">
+              <thead>
+                <tr><th>Вид отсутствия</th><th>Случаев</th><th>Дней</th><th>Доля</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Больничный</td><td>18</td><td>42</td><td>38%</td></tr>
+                <tr><td>Отпуск</td><td>10</td><td>87</td><td>28%</td></tr>
+                <tr><td>Командировка</td><td>9</td><td>21</td><td>19%</td></tr>
+                <tr><td>Без содержания</td><td>6</td><td>14</td><td>13%</td></tr>
+                <tr><td>Прогул</td><td>2</td><td>2</td><td>2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="scanner" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>QR-сканер сотрудника</h2>
+            <button class="primary-btn" onclick="startScanner()">Включить камеру</button>
+          </div>
+
+          <div class="scanner-grid">
+            <div>
+              <div class="scanner-box">
+                <video id="scannerVideo" autoplay playsinline></video>
+                <div class="scanner-frame"></div>
+              </div>
+              <div class="scanner-actions">
+                <button class="secondary-btn" onclick="stopScanner()">Остановить</button>
+                <button class="primary-btn" onclick="simulateScan()">Тестовое сканирование</button>
+              </div>
+            </div>
+
+            <div class="scan-result">
+              <h3>Результат сканирования</h3>
+              <p id="scanStatus">Камера не запущена. Нажмите «Включить камеру».</p>
+              <div class="result-card">
+                <span>Сотрудник</span>
+                <b id="scanEmployee">—</b>
+              </div>
+              <div class="result-card">
+                <span>Время</span>
+                <b id="scanTime">—</b>
+              </div>
+              <div class="result-card">
+                <span>Статус</span>
+                <b id="scanMark">—</b>
+              </div>
+              <p class="note">В демо-версии сканер включает камеру и имитирует успешное считывание QR. Для реального QR-считывания позже подключается библиотека jsQR или backend API.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="employeeModal" class="modal">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h2>Добавить сотрудника</h2>
+        <button class="close-btn" onclick="closeEmployeeModal()">×</button>
+      </div>
+
+      <form id="employeeForm" onsubmit="addEmployee(event)">
+        <label>ФИО</label>
+        <input id="empName" type="text" required placeholder="Например: Нурланов Арман" />
+
+        <label>Должность</label>
+        <input id="empPosition" type="text" required placeholder="Менеджер" />
+
+        <label>Отдел</label>
+        <select id="empDepartment">
+          <option>Продажи</option>
+          <option>Бухгалтерия</option>
+          <option>HR</option>
+          <option>Производство</option>
+          <option>IT отдел</option>
+        </select>
+
+        <label>Рабочее время</label>
+        <div class="time-row">
+          <input id="empStart" type="time" value="09:00" required />
+          <input id="empEnd" type="time" value="18:00" required />
+        </div>
+
+        <button class="primary-btn full-btn" type="submit">Сохранить сотрудника</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
